@@ -1,0 +1,27 @@
+{
+  "name": "lecture-to-note",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LECTURE TO NOTE — AI-powered study & note-making platform",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "build": "npm run build -w shared && npm run build -w backend && npm run build -w frontend",
+    "start": "npm run start -w backend",
+    "seed": "npm run seed -w backend",
+    "cleanup": "npm run cleanup -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "puppeteer": "^25.12.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

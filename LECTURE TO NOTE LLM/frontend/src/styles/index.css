@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    @apply bg-ink-50 text-ink-900 dark:bg-ink-900 dark:text-ink-50;
+  }
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-ink-50 dark:ring-offset-ink-900;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-brand-700 text-white hover:bg-brand-800;
+  }
+  .btn-secondary {
+    @apply btn border border-ink-200 bg-white text-ink-800 hover:bg-ink-50 dark:border-ink-600 dark:bg-ink-800 dark:text-ink-100 dark:hover:bg-ink-700;
+  }
+  .btn-ghost {
+    @apply btn text-ink-600 hover:bg-ink-100 dark:text-ink-300 dark:hover:bg-ink-800;
+  }
+  .card-surface {
+    @apply rounded-xl border border-ink-200 bg-white dark:border-ink-700 dark:bg-ink-800;
+  }
+  .input {
+    @apply w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400 dark:border-ink-600 dark:bg-ink-900 dark:text-ink-50;
+  }
+  .prose-notes {
+    @apply prose prose-slate max-w-none dark:prose-invert prose-headings:font-display prose-headings:font-semibold prose-a:text-brand-700;
+  }
+}
+
+.prose pre {
+  @apply overflow-x-auto rounded-lg bg-ink-900 p-4 text-ink-50;
+}
+
+.prose code {
+  @apply rounded bg-ink-100 px-1 py-0.5 text-[0.9em] dark:bg-ink-700;
+}
+
+.prose pre code {
+  @apply bg-transparent p-0;
+}
+
+.pane-window {
+  display: flex;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pane-body {
+  min-height: 0;
+  flex: 1 1 0%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.typing-caret::after {
+  content: '▍';
+  margin-left: 2px;
+  animation: caret-blink 1s step-end infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}

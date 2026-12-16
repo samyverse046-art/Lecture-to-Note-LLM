@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LECTURE TO NOTE — System Flowcharts</title>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'neutral',
+      flowchart: { curve: 'basis', htmlLabels: true },
+      securityLevel: 'loose'
+    });
+    window.addEventListener('load', async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      document.body.classList.add('ready');
+    });
+  </script>
+  <style>
+    @page { size: A4; margin: 16mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Source Sans 3", Arial, sans-serif;
+      color: #1b2029;
+      line-height: 1.45;
+      margin: 0;
+      padding: 24px;
+      background: #fff;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 28px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #1f64b4;
+      page-break-after: avoid;
+    }
+    .meta { color: #667285; font-size: 13px; margin-bottom: 18px; }
+    .note {
+      background: #eef6ff;
+      border: 1px solid #bcdbfa;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin: 12px 0 20px;
+    }
+    .diagram {
+      border: 1px solid #d9dee7;
+      border-radius: 10px;
+      padding: 16px;
+      margin: 12px 0 8px;
+      background: #fafbfc;
+      page-break-inside: avoid;
+      overflow: hidden;
+    }
+    .mermaid { display: flex; justify-content: center; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .caption { font-size: 12px; color: #667285; margin-top: 4px; }
+    .footer {
+      margin-top: 36px;
+      padding-top: 12px;
+      border-top: 1px solid #d9dee7;
+      font-size: 12px;
+      color: #8893a6;
+    }
+    .page-break { page-break-before: always; }
+  </style>
+</head>
+<body>
+  <h1>LECTURE TO NOTE</h1>
+  <div class="meta">System &amp; Process Flowcharts · Personal reference document · Turn Lectures Into Knowledge.</div>
+  <div class="note">
+    <strong>Core principle:</strong> Raw uploaded files are temporary. After processing, they are deleted.
+    Persistent session data keeps extracted knowledge, notes, chat history, and generated files so students can continue studying.
+  </div>
+
+  <h2>1. Overall System Architecture</h2>
+  <div class="diagram">
+    <pre class="mermaid">
+flowchart TB
+  subgraph User["Student"]
+    U[Browser UI React + Vite]
+  end
+
+  subgraph Frontend["Frontend :5173"]
+    LP[Landing Page]
+    WS[Workspace / Dashboard]
+    UP[Upload Workspace]
+    NT[Notes Editor]
+    CH[ASK ME Chat]
+    HS[History Sidebar]
+    ST[Study Tools]
+  end
+
+  subgraph Backend["Backend :4000"]
+    API[Express API]
+    PROC[Processing Pipeline]
+    AI[Gemini AI Service]
+    WH[Whisper Transcription]
+    DOC[Document Extractors]
+    GEN[PDF DOCX MD Generator]
+    CLEAN[Temp File Cleanup]
+  end
+
+  subgraph Storage["Local Storage"]
+    TEMP[(temp/uploads raw files)]
+    SESS[(data/sessions JSON knowledge)]
+    OUT[(generated exports)]
+  end
+
+  U --> LP
+  U --> WS
+  WS --> UP
+  WS --> NT
+  WS --> CH
+  WS --> HS
+  WS --> ST
+  UP --> API
+  NT --> API
+  CH --> API
+  HS --> API
+  ST --> API
+  API --> PROC
+  API --> AI
+  API --> GEN
+  API --> CLEAN
+  PROC --> WH
+  PROC --> DOC
+  PROC --> AI
+  PROC --> TEMP
+  PROC -->|save knowledge notes chat| SESS
+  GEN --> OUT
+  AI -.-> GEM[Google Gemini]
+  WH -.-> WAPI[Whisper API]
+    </pre>
+  </div>
+  <p class="caption">Frontend talks only to the backend. Gemini and Whisper keys stay on the server.</p>
+
+  <h2>2. Main Student Journey</h2>
+  <div class="diagram">
+    <pre class="mermaid">
+flowchart TD
+  A[Open Lecture to Note] --> B{What do you want?}
+  B -->|Upload Lecture| C[Choose files / link / text]
+  B -->|New Chat| D[Create empty session]
+  B -->|History| E[Open past session]
+
+  C --> F[POST /api/upload]
+  F --> G[POST /api/process]
+  G --> H[Show live processing steps]
+  H --> I{Success?}
+  I -->|Yes| J[Notes generated - Raw deleted - Knowledge kept]
+  I -->|No| K[Friendly error - Session preserved]
+
+  J --> L[Read / edit notes]
+  D --> M[ASK ME chat]
+  E --> L
+  E --> M
+  L --> M
+  M --> N[Ask questions / exam prep / flashcards]
+  N --> O[Download PDF / DOCX / MD / TXT]
+    </pre>
+  </div>
+  <p class="caption">Students can upload material or start chatting immediately about any topic.</p>
+
+  <div class="page-break"></div>
+
+  <h2>3. AI Processing Pipeline</h2>
+  <div class="diagram">
+    <pre class="mermaid">
+flowchart TD
+  A[User input] --> B[File validation]
+  B --> C[Temp storage temp/uploads]
+  C --> D{Content type?}
+
+  D -->|Audio / Video| E[Whisper transcription]
+  D -->|PDF / DOCX / TXT| F[Document extraction]
+  D -->|Link| G[Public fetch / metadata]
+  D -->|Pasted text| H[Use text directly]
+  D -->|Image| I[OCR stub / guidance]
+
+  E --> J[Text cleaning]
+  F --> J
+  G --> J
+  H --> J
+  I --> J
+
+  J --> K[Chunk long content]
+  K --> L[Gemini analyze lecture]
+  L --> M[Structured knowledge]
+  M --> N[Gemini generate notes]
+  N --> O[Save session JSON]
+  O --> P[Delete raw temp file]
+  P --> Q[Session ready]
+    </pre>
+  </div>
+  <p class="caption">Long lectures are chunked before Gemini analysis. Raw files are removed only after knowledge is saved.</p>
+
+  <h2>4. ASK ME Chat Flow</h2>
+  <div class="diagram">
+    <pre class="mermaid">
+flowchart TD
+  A[Student sends message] --> B{Attachments?}
+  B -->|Yes| C[Upload extract/transcribe then delete raw]
+  B -->|No| D[Use existing session]
+  C --> D
+
+  D --> E[Retrieve relevant chunks]
+  E --> F[Build prompt with source + history + notes]
+  F --> G[Gemini answer with retries / fallbacks]
+
+  G --> H{Answer source}
+  H -->|From lecture| I[Label: From your material]
+  H -->|Not in lecture| J[Still answer politely - General knowledge]
+
+  I --> K[Save chat to session]
+  J --> K
+  K --> L[Show actions Explain / Notes / Questions / Download]
+    </pre>
+  </div>
+  <p class="caption">ASK ME always answers politely, whether or not the topic is in an uploaded lecture.</p>
+
+  <div class="page-break"></div>
+
+  <h2>5. Storage Rule — Temporary vs Persistent</h2>
+  <div class="diagram">
+    <pre class="mermaid">
+flowchart LR
+  subgraph Temporary["Temporary — deleted"]
+    R1[Audio]
+    R2[Video]
+    R3[PDF / DOC]
+    R4[Images]
+  end
+
+  subgraph Persistent["Persistent — kept"]
+    P1[Extracted / transcript text]
+    P2[Structured knowledge]
+    P3[Generated notes]
+    P4[Chat history]
+    P5[Exported files]
+    P6[Session metadata]
+  end
+
+  Temporary -->|process| Persistent
+  Temporary -->|auto-delete after success or cleanup| X[Removed]
+  Persistent -->|continue studying| Y[ASK ME + Notes]
+    </pre>
+  </div>
+  <p class="caption">Deleting the original upload must never destroy notes, chat, or processed knowledge.</p>
+
+  <h2>6. Main API Map</h2>
+  <div class="diagram">
+    <pre class="mermaid">
+flowchart LR
+  U[Frontend] --> A[POST /upload]
+  U --> B[POST /process]
+  U --> C[GET /process/:id/status]
+  U --> D[GET /session/:id]
+  U --> E[POST /chat]
+  U --> F[POST /generate-notes]
+  U --> G[POST /generate-questions]
+  U --> H[POST /generate-flashcards]
+  U --> I[POST /generate-document]
+  U --> J[GET /history]
+  U --> K[DELETE /session/:id]
+    </pre>
+  </div>
+  <p class="caption">All AI and file work happens through these backend routes. No API keys in the frontend.</p>
+
+  <h2>7. Project Folder Structure</h2>
+  <div class="diagram">
+    <pre class="mermaid">
+flowchart TD
+  ROOT[lecture-to-note]
+  ROOT --> FE[frontend React UI]
+  ROOT --> BE[backend Express API]
+  ROOT --> SH[shared types]
+  ROOT --> TMP[temp uploads processing]
+  ROOT --> DATA[data sessions JSON]
+  ROOT --> GEN[generated exports]
+  BE --> S1[services/ai]
+  BE --> S2[services/processing]
+  BE --> S3[services/transcription]
+  BE --> S4[services/documents]
+  BE --> S5[services/storage]
+  BE --> S6[services/cleanup]
+  BE --> S7[services/generation]
+    </pre>
+  </div>
+
+  <div class="footer">
+    LECTURE TO NOTE — personal flowchart reference · Generated for local documentation · Not part of the public website UI.
+  </div>
+</body>
+</html>
